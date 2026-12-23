@@ -1,18 +1,19 @@
-/* Google sign-in for the website version. Not used inside Claude, where Claude handles access.
-   The config below identifies the Firebase project. It is not a secret.
-   This screen only hides the page: the site's files are public. Anything confidential
-   must be protected by Firestore rules, never by this file. */
+/* Website version only: Google sign-in, protected content, payment.
+   The config identifies the Firebase project and is not a secret. Protection comes from
+   firestore.rules (who can read what) and functions/ (only Stripe can grant access). */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-functions.js";
 
-const auth = getAuth(initializeApp({
+const fb = initializeApp({
   apiKey: "AIzaSyCYRK4wqehW0TNQij2Z-THgtUaf8bDHyNE",
   authDomain: "suivi-financier-695df.firebaseapp.com",
   projectId: "suivi-financier-695df",
   appId: "1:724463087611:web:cc7eda70cec34304bee55e"
-}));
-const $ = i => document.getElementById(i);
-const say = t => $("gateMsg").textContent = t;
+});
+const auth = getAuth(fb), db = getFirestore(fb), fn = getFunctions(fb, "europe-west1");
+const $ = i => document.getElementById(i), say = t => $("gateMsg").textContent = t, pay = t => $("payMsg").textContent = t;
 const ERR = {
   "auth/operation-not-allowed": "Google sign-in is not turned on yet for this site.",
   "auth/configuration-not-found": "Google sign-in is not turned on yet for this site.",
@@ -22,16 +23,61 @@ const ERR = {
   "auth/cancelled-popup-request": "",
   "auth/network-request-failed": "No connection. Check your network and try again."
 };
-// The previous app used anonymous sessions: only a Google account opens this one.
 const google = u => !!u && u.providerData.some(p => p.providerId === "google.com");
+const content = async n => JSON.parse((await getDoc(doc(db, "content", n))).data().json);
+const back = new URLSearchParams(location.search).get("payment"); // "done" or "cancelled", set by Stripe's return link
+const PAYMENT_ON = false; // true again when the assessment is charged; then the Stripe steps below apply
+let app = null, uid = null, open = null;
 
-onAuthStateChanged(auth, u => {
-  const ok = google(u);
-  document.documentElement.classList.toggle("locked", !ok);
-  $("signOut").hidden = !ok;
+onAuthStateChanged(auth, async u => {
+  if (uid && u?.uid !== uid) return location.reload(); // signed out or switched: drop everything in memory
   $("signIn").disabled = false;
-  say("");
+  if (!google(u)) return say("");
+  if (app) return;
+  uid = u.uid; say("Opening…");
+  try {
+    const navigator = await content("navigator"), mine = doc(db, "profiles", uid);
+    app = startApp({ navigator }, { save: d => setDoc(mine, d) });
+    document.documentElement.classList.remove("locked");
+    $("signOut").hidden = false; say("");
+    if (PAYMENT_ON) return watch(mine);
+    const [a, p] = await Promise.all([content("assessment"), getDoc(mine)]);
+    app.unlock(a, p.data()?.answers);
+  } catch { uid = null; say("The app could not open. Please try again in a few minutes."); }
 });
+
+/* The entitlement is written by the Stripe webhook, so the page unlocks by itself after payment. */
+function watch(mine) {
+  onSnapshot(doc(db, "entitlements", uid), async s => {
+    const paid = s.data()?.assessment === true;
+    if (paid === open) return;
+    open = paid;
+    if (!paid) { app.lock(); return offer(); }
+    try {
+      const [a, p] = await Promise.all([content("assessment"), getDoc(mine)]);
+      app.unlock(a, p.data()?.answers);
+      if (back) history.replaceState(null, "", location.pathname + location.hash);
+    } catch { open = null; $("pay").hidden = false; pay("Your payment is recorded, but the questions could not load. Reload the page."); }
+  }, () => { app.lock(); pay("We could not check your access. Reload the page."); });
+}
+async function offer() {
+  const b = $("buy");
+  if (back === "done") pay("Confirming your payment. This usually takes a few seconds.");
+  else if (back === "cancelled") pay("Payment cancelled. You have not been charged.");
+  try {
+    const { data } = await httpsCallable(fn, "offer")();
+    b.textContent = `Unlock for ${new Intl.NumberFormat(undefined, { style: "currency", currency: data.currency }).format(data.amount)}`;
+    b.disabled = back === "done";
+    if (b.disabled) setTimeout(() => { if (!open) { b.disabled = false; pay("Your payment is not confirmed yet. If you have paid, wait a little and reload before trying again."); } }, 60000);
+  } catch { pay("Payment is not available right now. Please try again later."); }
+}
+$("buy").onclick = async () => {
+  $("buy").disabled = true; pay("Opening the payment page…");
+  try {
+    const { data } = await httpsCallable(fn, "checkout")();
+    if (data.url) location.assign(data.url); else pay("You already have access. Reload the page.");
+  } catch { $("buy").disabled = false; pay("The payment page could not open. Please try again."); }
+};
 $("signIn").onclick = async () => {
   say("");
   const p = new GoogleAuthProvider();
