@@ -92,6 +92,8 @@ const ITEMS = [
  [4,"Once a decision is made, it should not be reopened.","A decision is a starting point that can change as we learn.",0]
 ];
 
-/* Published Hofstede scores: {code:[PDI,IDV,MAS,UAI,LTO,IVR]}. The section stays hidden while this is empty. */
-const HOFSTEDE = {};
+/* Published Hofstede scores: {code:[PDI,IDV,MAS,UAI,LTO,IVR]}. Source: geerthofstede.com, version 2015-12-08. null = not published. */
+const HOFSTEDE = {"DZ":[null,null,null,null,26,32],"AR":[49,46,56,86,20,62],"AU":[38,90,61,51,21,71],"BR":[69,38,49,76,44,59],"CA":[39,80,52,48,36,68],"CN":[80,20,66,30,87,24],"DK":[18,74,16,23,35,70],"EG":[80,38,53,68,7,4],"FR":[68,71,43,86,63,48],"DE":[35,67,66,65,83,40],"IN":[77,48,56,40,51,26],"ID":[78,14,46,48,62,38],"IL":[13,54,47,81,38,null],"IT":[50,76,70,75,61,30],"JP":[54,46,95,92,88,42],"KE":[64,27,41,52,null,null],"LB":[80,38,53,68,null,null],"MX":[81,30,69,82,24,97],"MA":[70,46,53,68,14,25],"NL":[38,80,14,53,67,68],"NG":[77,20,46,54,13,84],"PL":[68,60,64,93,38,29],"PT":[63,27,31,104,28,33],"RU":[93,39,36,95,81,20],"SA":[80,38,53,68,36,52],"SG":[74,20,48,8,72,46],"ZA":[null,null,null,null,34,63],"KR":[60,18,39,85,100,29],"ES":[57,51,42,86,48,44],"SE":[31,71,5,29,53,78],"CH":[34,68,70,58,74,66],"TR":[66,37,45,85,46,49],"AE":[80,38,53,68,null,null],"GB":[35,89,66,35,51,69],"US":[40,91,62,46,26,68]};
+/* Scores published only for a region: {code:[region, indexes of the scores it supplies]} */
+const HOF_REGION = {"EG":["Arab countries",[0,1,2,3]],"KE":["Africa East",[0,1,2,3]],"LB":["Arab countries",[0,1,2,3]],"NG":["Africa West",[0,1,2,3]],"SA":["Arab countries",[0,1,2,3]],"AE":["Arab countries",[0,1,2,3]]};
 const HOF_NAMES = ["Power distance","Individualism","Motivation towards achievement","Uncertainty avoidance","Long-term orientation","Indulgence"];

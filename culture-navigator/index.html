@@ -99,7 +99,7 @@ legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50
  </div></div>
  <div class="band" id="hofBand" hidden><div>
   <h2>Cross-Check With Hofstede</h2>
-  <p class="soft">Published national scores, from research separate from the estimates above.</p>
+  <p class="soft">Published scores, from research separate from the estimates above. Where no national score exists, the regional one is shown and labelled.</p>
   <div class="hof" id="hof"></div>
  </div></div>
  <div class="band"><div>
@@ -197,8 +197,8 @@ function drawNav(){
 }
 function drawHof(){
  const a=HOFSTEDE[pair[0]],b=HOFSTEDE[pair[1]],ok=!!(a&&b)&&pair[0]!==pair[1];$("hofBand").hidden=!ok;$("hofSrc").hidden=!Object.keys(HOFSTEDE).length;if(!ok)return;
- const [A,B]=names(),bar=(n,v,c)=>`<div>${n}</div>`+(v==null?`<div class="small soft">No published score</div>`:`<div class="bar"><span style="width:${Math.min(v,100)}%;background:${c}"></span><b>${v}</b></div>`);
- $("hof").innerHTML=HOF_NAMES.map((n,i)=>`<div class="small"><h3>${n}</h3>${bar(A,a[i],"var(--link)")}${bar(B,b[i],"var(--lime)")}</div>`).join("");
+ const [A,B]=names(),note=(c,i)=>HOF_REGION[c]?.[1].includes(i)?` (regional: ${HOF_REGION[c][0]})`:"",bar=(n,v,c)=>`<div>${n}</div>`+(v==null?`<div class="small soft">No published score</div>`:`<div class="bar"><span style="width:${Math.min(v,100)}%;background:${c}"></span><b>${v}</b></div>`);
+ $("hof").innerHTML=HOF_NAMES.map((n,i)=>`<div class="small"><h3>${n}</h3>${bar(A+note(pair[0],i),a[i],"var(--link)")}${bar(B+note(pair[1],i),b[i],"var(--lime)")}</div>`).join("");
 }
 const OUT={agreement:"Agreement reached",partial:"Partial agreement",none:"No agreement",ongoing:"Ongoing"};
 function card(e){
