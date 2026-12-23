@@ -6,6 +6,8 @@ A claude.ai artifact with three parts: **Navigator** (compare two cultures on ei
 - `index.html`: page and logic. `data.js`: dimensions, country estimates, questions. `logo.png`: Bridgia logo.
 - Look: the "Bridgia Mediation Design System" artifact.
 - The same files can be served as a website (`CNAME`). There, the experiences database is unavailable and answers stay in the browser.
+- `auth.js`: Google sign-in for the website, through Firebase project `suivi-financier-695df`. It hides the page but does not protect the files, which are public.
+- `data.js` here has no Hofstede scores. The Claude artifact keeps its own copy with them: do not overwrite it with this one.
 - Artifact slug: `db954342-2c4d-4ea5-8d71-81f98c22ccd0`
 
 ## Adding a mediation experience

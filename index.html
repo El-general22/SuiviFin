@@ -5,6 +5,7 @@
 <title>Culture Navigator</title>
 <meta name="claude:search" content="Culture Navigator is an intercultural mediation app. A person compares two cultures on eight working dimensions, gets guidance for a mediation, takes a 16-question culture self-assessment, and reads anonymised mediation experiences that feed the advice and practice cases. Deep blue and lime, with bridge-like arcs showing gaps. Also: culture map, cultural profile, country comparison tool.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>const WEB=["app.consult-gherio.fr","el-general22.github.io","localhost"].includes(location.hostname);if(WEB)document.documentElement.classList.add("locked")</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#06202e);--ink:light-dark(#1a1a1a,#eef5f8);--soft:light-dark(#555,#a9c0cb);--card:light-dark(#f5f5f5,#0c2f42);--line:light-dark(#d9d9d9,#23495d);--link:light-dark(#006b8f,#6cc7e0);--deep:#003d5c;--teal:#006b8f;--lime:#7ec941;--disp:"Plus Jakarta Sans",system-ui,sans-serif}
@@ -65,6 +66,7 @@ legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50
 .hof{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px 32px;margin-top:16px}
 .bar{display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:10px;align-items:center;font-size:14px}.bar span{height:12px;border-radius:3px;display:block}
 [hidden]{display:none!important}
+#gate{display:none}.locked #gate{display:block;min-height:calc(100vh - 76px)}.locked main,.locked nav{display:none}
 @media(max-width:700px){
  nav{margin:0;width:100%}nav a{flex:1;text-align:center;padding:10px 4px;font-size:14px}
  .row{grid-template-columns:minmax(0,1fr) auto;gap:0 12px}.row>.mid{grid-column:1/-1;grid-row:2}
@@ -78,8 +80,14 @@ legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50
 <header><div>
  <img src="logo.png" alt="Bridgia Mediation"><span class="brand">Culture Navigator</span>
  <nav aria-label="Sections"><a href="#navigator">Navigator</a><a href="#assessment">Assessment</a><a href="#experiences">Experiences</a></nav>
+ <button id="signOut" hidden>Sign Out</button>
  <claude-comment></claude-comment><claude-share></claude-share>
 </div></header>
+<section id="gate" class="band deep"><div>
+ <h1>Understand the Other Side Before You Meet</h1>
+ <p>Compare cultures, prepare a mediation and discover your own working style. Sign in with your Google account to continue.</p>
+ <div class="acts"><button class="lime" id="signIn" disabled>Sign In With Google</button><span id="gateMsg" role="status">Loading sign-in…</span></div>
+</div></section>
 <main>
 <section id="v-navigator">
  <div class="band deep"><div>
@@ -206,8 +214,8 @@ function card(e){
  return `<article class="exp"><h3>${esc(e.title)}</h3><div class="small soft">${[e.date,e.setting].filter(Boolean).map(esc).join(", ")}</div>
  <div class="tags">${arr(e.cultures).map(c=>`<span class="tag">${esc(cname(c))}</span>`).join("")}${arr(e.dims).map(d=>`<span class="tag">${esc(DIMS.find(x=>x.id===d)?.name||d)}</span>`).join("")}</div>
  <dl>${f.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl></article>`}
-const web=!window.claude?.use;
-const wait=()=>web?"Mediation experiences are not available on this public version.":status==="loading"?"Loading experiences…":status==="off"?"Experiences could not be loaded. Sign in to Claude and open this page again to see them.":"";
+const web=WEB;
+const wait=()=>web?"Mediation experiences are not available on this website version.":status==="loading"?"Loading experiences…":status==="off"?"Experiences could not be loaded. Sign in to Claude and open this page again to see them.":"";
 function drawPair(){
  const cs=pair.filter(c=>c!=="ME"),score=e=>cs.filter(c=>arr(e.cultures).includes(c)).length;
  const hit=exps.filter(score).sort((x,y)=>score(y)-score(x)).slice(0,3);
@@ -266,6 +274,7 @@ addEventListener("hashchange",route);
 /* ---- start ---- */
 $("share").hidden=web;
 options();drawItems();drawResult();drawExp();route();
+if(WEB)import("./auth.js").catch(()=>$("gateMsg").textContent="Sign-in could not load. Check your connection and reload the page.");
 window.claude?.hot?.snapshot?.(()=>({q:$("q").value,fd:$("fd").value,picks}));
 const back=s=>{if(!s)return;$("q").value=s.q||"";$("fd").value=s.fd||"";picks=s.picks||{};drawList();drawCases()};
 window.claude?.hot?.ready?window.claude.hot.ready(back):back(window.claude?.hot?.data);
