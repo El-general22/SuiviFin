@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Culture Navigator</title>
-<meta name="claude:search" content="Culture Navigator is an intercultural mediation app. A person compares two cultures on eight working dimensions, gets guidance for a mediation, takes a 16-question culture self-assessment, and reads anonymised mediation experiences that feed the advice and practice cases. Deep blue and lime, with bridge-like arcs showing gaps. Also: culture map, cultural profile, country comparison tool.">
+<meta name="claude:search" content="Culture Navigator is an intercultural business app. For doing business between countries: a person compares two business cultures on eight dimensions, gets negotiation and teamwork advice, takes a 16-question self-assessment that names the closest country, and reads anonymised mediation experiences. Deep blue and lime, with bridge-like arcs showing gaps. Also: culture map, cultural profile, country comparison tool.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>const WEB=["app.consult-gherio.fr","el-general22.github.io","localhost"].includes(location.hostname);if(WEB)document.documentElement.classList.add("locked")</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap">
@@ -63,6 +63,9 @@ legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50
 .prog{position:sticky;top:0;background:var(--bg);padding:12px 0;z-index:2}.prog div{height:8px;border-radius:8px;background:var(--card);overflow:hidden}.prog i{display:block;height:100%;background:var(--lime)}
 .opt{display:block;width:100%;text-align:left;margin-top:8px;font-weight:400}.opt[aria-pressed=true]{border:2px solid var(--link)}
 .why{margin:6px 0 12px 16px}
+.ranks{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px 48px;margin:20px 0}.ranks ol{list-style:none;margin:8px 0;padding:0}
+.ranks li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:center;border-top:1px solid #ffffff2b;padding:10px 0}.ranks li b{font:600 17px/1.3 var(--disp)}.ranks li:first-child .big{font-size:24px;color:var(--lime)}
+#result h2{margin-top:32px}
 .hof{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px 32px;margin-top:16px}
 .bar{display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:10px;align-items:center;font-size:14px}.bar span{height:12px;border-radius:3px;display:block}
 [hidden]{display:none!important}
@@ -70,7 +73,7 @@ legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50
 @media(max-width:700px){
  nav{margin:0;width:100%}nav a{flex:1;text-align:center;padding:10px 4px;font-size:14px}
  .row{grid-template-columns:minmax(0,1fr) auto;gap:0 12px}.row>.mid{grid-column:1/-1;grid-row:2}
- .three,.exp dl{grid-template-columns:minmax(0,1fr)}.exp dl{gap:2px}.exp dd{margin-bottom:10px}.exp{padding:18px 16px}
+ .ranks,.three,.exp dl{grid-template-columns:minmax(0,1fr)}.exp dl{gap:2px}.exp dd{margin-bottom:10px}.exp{padding:18px 16px}
  .pick{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pick button{grid-column:1/-1;grid-row:2}
  fieldset{grid-template-columns:minmax(0,1fr);gap:8px;justify-items:center;text-align:center}fieldset p:first-of-type{text-align:center}
 }
@@ -84,25 +87,25 @@ legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50
  <claude-comment></claude-comment><claude-share></claude-share>
 </div></header>
 <section id="gate" class="band deep"><div>
- <h1>Understand the Other Side Before You Meet</h1>
- <p>Compare cultures, prepare a mediation and discover your own working style. Sign in with your Google account to continue.</p>
+ <h1>Know How the Other Side Does Business</h1>
+ <p>Compare business cultures, prepare a negotiation and find the country closest to your own style. Sign in with your Google account to continue.</p>
  <div class="acts"><button class="lime" id="signIn" disabled>Sign In With Google</button><span id="gateMsg" role="status">Loading sign-in…</span></div>
 </div></section>
 <main>
 <section id="v-navigator">
  <div class="band deep"><div>
   <div class="pick">
-   <label for="a"><span><i class="key ka"></i>First side</span><select id="a"></select></label>
+   <label for="a"><span><i class="key ka"></i>Your side</span><select id="a"></select></label>
    <button id="swap">Swap</button>
-   <label for="b"><span><i class="key kb"></i>Second side</span><select id="b"></select></label>
+   <label for="b"><span><i class="key kb"></i>Your partner</span><select id="b"></select></label>
   </div>
   <h1 id="head"></h1>
   <div class="rows" id="rows"></div>
-  <div class="acts"><button class="lime" id="copyBrief">Copy Mediation Briefing</button><span class="small" id="briefMsg" role="status"></span></div>
+  <div class="acts"><button class="lime" id="copyBrief">Copy Business Briefing</button><span class="small" id="briefMsg" role="status"></span></div>
  </div></div>
  <div class="band"><div>
-  <h2>How to Work With These Differences</h2>
-  <p class="soft">The three widest gaps are open. These are country-level tendencies, so use them to ask better questions, never to predict a person.</p>
+  <h2>How to Do Business Across These Gaps</h2>
+  <p class="soft">The three widest gaps are open. These are country-level business tendencies. Industry, company and personality often matter more, so use them to ask better questions, never to predict a person.</p>
   <div id="guides"></div>
  </div></div>
  <div class="band" id="hofBand" hidden><div>
@@ -110,31 +113,44 @@ legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50
   <p class="soft">Published scores, from research separate from the estimates above. Where no national score exists, the regional one is shown and labelled.</p>
   <div class="hof" id="hof"></div>
  </div></div>
- <div class="band"><div>
+ <div class="band" id="pairBand"><div>
   <h2>From Bridgia Practice</h2><div id="pairExp"></div>
  </div></div>
  <div class="band"><div class="small">
   <h3>Where This Comes From</h3>
   <p>The eight dimensions follow Erin Meyer’s book <a href="https://erinmeyer.com/books/the-culture-map/">The Culture Map</a>. The positions are rough estimates prepared for this app, not her published scores or licensed data. An asterisk marks countries with a thinner basis. “No placement” means that no usable position exists on that scale.</p>
   <p id="hofSrc" hidden>Hofstede scores: <a href="https://geerthofstede.com/research-and-vsm/dimension-data-matrix/">dimension data matrix</a>, version of 8 December 2015. Free for research. Commercial use requires contacting the authors.</p>
-  <p>Mediation experiences add advice and practice cases. They never move a country’s position, because a few cases cannot describe a country.</p>
+  <p id="expNote">Mediation experiences add advice and practice cases. They never move a country’s position, because a few cases cannot describe a country.</p>
  </div></div>
 </section>
 
 <section id="v-assessment" hidden>
+ <div class="band deep" id="pay" hidden><div>
+  <h1>Which Country Do You Do Business Like?</h1>
+  <p>Answer 16 questions about how you negotiate, decide and build trust across borders. You get:</p>
+  <ul><li>the countries closest to your business style, and the furthest</li><li>your profile on eight dimensions</li><li>a comparison between you and any country, with advice for each gap</li></ul>
+  <p>Pay once and retake it whenever you like.</p>
+  <div class="acts"><button class="lime" id="buy" disabled>Unlock the Assessment</button><span id="payMsg" role="status"></span></div>
+  <p class="small">Payment is handled by Stripe. Your card details never reach this site.</p>
+ </div></div>
+ <div id="quiz">
  <div class="band"><div>
-  <h1>Your Working Style</h1>
-  <p>Each line has two statements. Choose the circle nearest to the one that sounds more like you at work. There are no right answers.</p>
+  <h1>Your Business Style</h1>
+  <p>Think of your work with companies from other countries. Each line has two statements. Choose the circle nearest to the one that sounds more like you. There are no right answers.</p>
   <p class="small soft" id="saveNote">Your answers are kept in this browser.</p>
   <div class="prog"><small id="progT"></small><div><i id="progB"></i></div></div>
   <form id="items"></form>
  </div></div>
  <div class="band deep" id="result" hidden><div>
-  <h2>Your Profile</h2><p>A starting point for reflection, not a validated psychometric test.</p>
+  <h1 id="near"></h1><p id="nearNote"></p>
+  <div class="ranks" id="ranks"></div>
+  <p class="small">Closeness is the average distance between your profile and each country’s estimated position. It is a starting point for reflection, not a validated test, and it says nothing about where you come from.</p>
+  <h2>Your Profile</h2>
   <div id="mine"></div>
   <div class="acts"><button class="lime" id="useMe">Compare Me With a Culture</button><button id="reset">Start Again</button></div>
  </div></div>
- <div class="band"><div><h2>Practice Cases</h2><p class="soft">Situations taken from Bridgia mediation experiences. What would you do?</p><div id="cases"></div></div></div>
+ <div class="band" id="caseBand"><div><h2>Practice Cases</h2><p class="soft">Situations taken from Bridgia mediation experiences. What would you do?</p><div id="cases"></div></div></div>
+ </div>
 </section>
 
 <section id="v-experiences" hidden>
@@ -148,10 +164,10 @@ legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50
   <h2>Share a New Experience</h2>
   <p>Copy these questions, answer what you can, and paste your answers into the Claude conversation where this app was made. Claude anonymises the story and adds it here. Leave out names, employers and anything that could identify a party.</p>
   <pre id="tpl">Bridgia mediation experience
-1. When was it, and in what setting (workplace, family, community, institution)?
-2. Which cultures were involved?
+1. When was it, and in what business setting (negotiation, contract, supplier, joint project, merger, international team)?
+2. Which countries and industries were involved?
 3. What was the visible conflict?
-4. What was the cultural misunderstanding underneath?
+4. What was the cultural misunderstanding underneath, and what was at stake for the business?
 5. What did the mediator do that changed the situation?
 6. How did it end?
 7. What would you tell another mediator?
@@ -160,139 +176,10 @@ legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50
  </div></div>
 </section>
 </main>
-<script src="data.js"></script>
+<script src="app.js"></script>
 <script>
-{
-const $=i=>document.getElementById(i), esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-const load=(k,d)=>{try{return JSON.parse(localStorage.getItem("cn-"+k))??d}catch{return d}}, keep=(k,v)=>{try{localStorage.setItem("cn-"+k,JSON.stringify(v))}catch{}};
-let ans=load("ans",{}), pair=load("pair",["FR","EG"]), exps=[], status="loading", saveDoc=null, picks={}, openDims=null;
-const arr=x=>Array.isArray(x)?x:[];
-
-/* ---- profile ---- */
-const answered=()=>ITEMS.filter((_,i)=>ans[i]>=1).length, done=()=>answered()===ITEMS.length;
-const me=()=>DIMS.map((_,d)=>{const v=ITEMS.map((it,i)=>it[0]===d?ans[i]:0).filter(Boolean);return v.reduce((s,x)=>s+x,0)/v.length});
-const side=c=>c==="ME"?{name:"You",v:me()}:{name:COUNTRIES[c][0],v:COUNTRIES[c][1],thin:COUNTRIES[c][2]};
-const cname=c=>COUNTRIES[c]?COUNTRIES[c][0]:c;
-const pct=v=>(v-1)*25;
-const word=g=>g>=2?"Wide gap":g>=1?"Some gap":"Close";
-
-function options(){
- const o=(done()?'<option value="ME">My own profile</option>':"")+Object.entries(COUNTRIES).sort((x,y)=>x[1][0].localeCompare(y[1][0])).map(([k,c])=>`<option value="${k}">${c[0]}${c[2]?" *":""}</option>`).join("");
- pair=pair.map((c,i)=>COUNTRIES[c]||(c==="ME"&&done())?c:["FR","EG"][i]);
- [$("a"),$("b")].forEach((s,i)=>{s.innerHTML=o;s.value=pair[i]});
-}
-function gaps(){const A=side(pair[0]),B=side(pair[1]);
- return DIMS.map((d,i)=>{const a=A.v[i],b=B.v[i],ok=a!=null&&b!=null;return{d,a,b,ok,g:ok?Math.abs(a-b):-1,lo:ok&&a<=b?A.name:B.name,hi:ok&&a<=b?B.name:A.name}}).sort((x,y)=>y.g-x.g)}
-function track(a,b){
- let s="";if(a!=null&&b!=null&&a!==b){const l=pct(Math.min(a,b)),w=Math.abs(a-b)*25,h=8+Math.abs(a-b)*8;
-  s=`<svg style="left:${l}%;width:${w}%;height:${h}px" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100Q50 -100 100 100" fill="none" stroke="#7ec941" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>`}
- return `<span class="trk">${s}${b!=null?`<i class="b" style="left:${pct(b)}%"></i>`:""}${a!=null?`<i class="a" style="left:${pct(a)}%"></i>`:""}</span>`}
-const rel=(e,dim)=>arr(e.dims).includes(dim);
-const names=()=>[side(pair[0]).name,side(pair[1]).name];
-
-function drawNav(){
- const G=gaps(),[A,B]=names(),top=G[0],same=pair[0]===pair[1];
- $("head").textContent=same?"Choose Two Different Sides":top.g<1?`${A} and ${B} Sit Close on Every Dimension`:`${A} and ${B} Differ Most on ${top.d.name}`;
- $("rows").innerHTML=G.map(x=>`<button class="row" data-d="${x.d.id}"><b>${x.d.name}</b><span class="mid">${x.ok?track(x.a,x.b):""}<span class="ends"><span>${x.d.lo}</span><span>${x.d.hi}</span></span></span><span class="gap ${x.g>=2?"wide":""}">${x.ok?word(x.g):"No placement"}</span></button>`).join("");
- const open=openDims||G.filter(x=>x.g>=1).slice(0,3).map(x=>x.d.id);
- $("guides").innerHTML=G.map(x=>{
-  const lo=x.ok&&x.a!==x.b?x.lo:"either party",hi=x.ok&&x.a!==x.b?x.hi:"either party",ls=exps.filter(e=>rel(e,x.d.id)&&e.lesson).slice(0,2);
-  return `<details class="guide" id="g-${x.d.id}" ${open.includes(x.d.id)?"open":""}><summary>${x.d.name}<span>${x.ok?word(x.g):"No placement"}</span></summary>
-  <p>${x.d.clash.replace("{lo}",lo).replace("{hi}",hi)}</p>
-  <div class="three"><div><b>What you may hear</b><p>${x.d.sign}</p></div><div><b>What to try</b><p>${x.d.move}</p></div><div class="ask"><b>Ask</b><p>${x.d.ask}</p></div></div>
-  ${ls.map(e=>`<p><b>From practice:</b> ${esc(e.lesson)}</p>`).join("")}</details>`}).join("");
- drawHof();drawPair();
-}
-function drawHof(){
- const a=HOFSTEDE[pair[0]],b=HOFSTEDE[pair[1]],ok=!!(a&&b)&&pair[0]!==pair[1];$("hofBand").hidden=!ok;$("hofSrc").hidden=!Object.keys(HOFSTEDE).length;if(!ok)return;
- const [A,B]=names(),note=(c,i)=>HOF_REGION[c]?.[1].includes(i)?` (regional: ${HOF_REGION[c][0]})`:"",bar=(n,v,c)=>`<div>${n}</div>`+(v==null?`<div class="small soft">No published score</div>`:`<div class="bar"><span style="width:${Math.min(v,100)}%;background:${c}"></span><b>${v}</b></div>`);
- $("hof").innerHTML=HOF_NAMES.map((n,i)=>`<div class="small"><h3>${n}</h3>${bar(A+note(pair[0],i),a[i],"var(--link)")}${bar(B+note(pair[1],i),b[i],"var(--lime)")}</div>`).join("");
-}
-const OUT={agreement:"Agreement reached",partial:"Partial agreement",none:"No agreement",ongoing:"Ongoing"};
-function card(e){
- const f=[["Conflict",e.tension],["Underneath",e.underneath],["What helped",e.intervention],["Result",[OUT[e.outcome],e.outcomeNote].filter(Boolean).join(". ")],["Lesson",e.lesson]].filter(x=>x[1]);
- return `<article class="exp"><h3>${esc(e.title)}</h3><div class="small soft">${[e.date,e.setting].filter(Boolean).map(esc).join(", ")}</div>
- <div class="tags">${arr(e.cultures).map(c=>`<span class="tag">${esc(cname(c))}</span>`).join("")}${arr(e.dims).map(d=>`<span class="tag">${esc(DIMS.find(x=>x.id===d)?.name||d)}</span>`).join("")}</div>
- <dl>${f.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl></article>`}
-const web=WEB;
-const wait=()=>web?"Mediation experiences are not available on this website version.":status==="loading"?"Loading experiences…":status==="off"?"Experiences could not be loaded. Sign in to Claude and open this page again to see them.":"";
-function drawPair(){
- const cs=pair.filter(c=>c!=="ME"),score=e=>cs.filter(c=>arr(e.cultures).includes(c)).length;
- const hit=exps.filter(score).sort((x,y)=>score(y)-score(x)).slice(0,3);
- $("pairExp").innerHTML=hit.length?hit.map(card).join(""):`<p>${wait()||(exps.length?"No experience involves these cultures yet.":"No experiences have been added yet.")}${web?"":` <a href="#experiences">${exps.length?"See all experiences":"See how to share one"}</a>`}</p>`;
-}
-
-/* ---- assessment ---- */
-function drawItems(){
- $("items").innerHTML=ITEMS.map((it,i)=>{const L=it[3]?it[2]:it[1],R=it[3]?it[1]:it[2];
-  const lab=["Much more like the first statement","A little more like the first","In between","A little more like the second","Much more like the second statement"];
-  return `<fieldset><legend>${L} Or: ${R}</legend><p>${L}</p><div class="scale">${[1,2,3,4,5].map(n=>{const v=it[3]?6-n:n;return `<label for="q${i}-${n}"><input type="radio" id="q${i}-${n}" name="q${i}" value="${v}" aria-label="${lab[n-1]}" ${ans[i]===v?"checked":""}></label>`}).join("")}</div><p>${R}</p></fieldset>`}).join("")}
-function drawResult(){
- const n=answered();$("progT").textContent=n===ITEMS.length?"All 16 answered. Your profile is below.":`${n} of ${ITEMS.length} answered`;$("progB").style.width=n/ITEMS.length*100+"%";
- $("result").hidden=!done();if(!done())return;
- const m=me();$("mine").innerHTML=DIMS.map((d,i)=>`<div class="row"><b>${d.name}</b><span class="mid">${track(m[i],null)}<span class="ends"><span>${d.lo}</span><span>${d.hi}</span></span><span class="small">${m[i]<2.5?d.meLo:m[i]>3.5?d.meHi:d.meMid}</span></span><span></span></div>`).join("");
-}
-function changed(){keep("ans",ans);drawResult();options();drawNav();push()}
-let timer;function push(){clearTimeout(timer);timer=setTimeout(()=>{if(saveDoc)saveDoc.set({answers:{...ans},updatedAt:Date.now()}).catch(()=>{$("saveNote").textContent="Your answers could not be saved to your account. They are kept in this browser."})},800)}
-function drawCases(){
- const c=exps.filter(e=>e.scenario&&arr(e.scenario.options).length);
- $("cases").innerHTML=c.length?c.map(e=>`<article class="exp"><h3>${esc(e.title)}</h3><p>${esc(e.scenario.situation)}</p><p><b>${esc(e.scenario.question)}</b></p>${e.scenario.options.map((o,j)=>{const on=picks[e.id]===j;return `<button class="opt" data-e="${esc(e.id)}" data-j="${j}" aria-pressed="${on}">${esc(o.text)}</button>${on?`<p class="why"><b>${esc({strong:"Strong choice.",partial:"Partly helpful.",risky:"Risky here."}[o.fit]||"")}</b> ${esc(o.why)}</p>`:""}`}).join("")}</article>`).join(""):`<p>${wait()||"Practice cases appear here as experiences are added."}</p>`}
-
-/* ---- experiences ---- */
-function drawFilters(){
- const cs=[...new Set(exps.flatMap(e=>arr(e.cultures)))].sort((x,y)=>cname(x).localeCompare(cname(y))),d=$("fd").value,c=$("fc").value;
- $("fd").innerHTML='<option value="">All dimensions</option>'+DIMS.map(x=>`<option value="${x.id}">${x.name} (${exps.filter(e=>rel(e,x.id)).length})</option>`).join("");
- $("fc").innerHTML='<option value="">All cultures</option>'+cs.map(x=>`<option value="${esc(x)}">${esc(cname(x))}</option>`).join("");
- $("fd").value=d;$("fc").value=cs.includes(c)?c:""}
-function drawList(){
- const q=$("q").value.trim().toLowerCase(),d=$("fd").value,c=$("fc").value;$("expTools").hidden=!exps.length;
- $("expIntro").textContent=exps.length?`${exps.length} anonymised ${exps.length===1?"experience feeds":"experiences feed"} the Navigator’s advice and the practice cases.`:wait()||"No experiences yet. The first one you share will appear here, in the Navigator’s advice and, where it suits, as a practice case.";
- const r=exps.filter(e=>(!d||rel(e,d))&&(!c||arr(e.cultures).includes(c))&&(!q||[e.title,e.setting,e.tension,e.underneath,e.intervention,e.outcomeNote,e.lesson,...arr(e.cultures).map(cname)].join(" ").toLowerCase().includes(q)));
- $("list").innerHTML=r.length?r.map(card).join(""):exps.length?"<p>No experience matches. Try fewer filters.</p>":""}
-function drawExp(){drawFilters();drawList();drawCases();drawNav()}
-
-/* ---- copy ---- */
-async function copy(t,m){try{await navigator.clipboard.writeText(t);$(m).textContent="Copied."}catch{$(m).textContent="Copying was blocked by the browser."}setTimeout(()=>$(m).textContent="",4000)}
-function brief(){const [A,B]=names(),fill=x=>x.d.clash.replace("{lo}",x.lo).replace("{hi}",x.hi),G=gaps().filter(x=>x.g>=1).slice(0,3);
- return [`Mediation briefing: ${A} and ${B}`,"",...(G.length?G.flatMap(x=>[`${x.d.name} (${word(x.g).toLowerCase()})`,fill(x),`Try: ${x.d.move}`,`Ask: ${x.d.ask}`,""]):["No clear gap at country level. Look at personal, family or company culture instead.",""]),"These are rough country-level tendencies. Check them with the people in the room."].join("\n")}
-
-/* ---- events ---- */
-["a","b"].forEach((k,i)=>$(k).onchange=e=>{pair[i]=e.target.value;openDims=null;keep("pair",pair);drawNav()});
-$("swap").onclick=()=>{pair.reverse();keep("pair",pair);options();drawNav()};
-$("rows").onclick=e=>{const b=e.target.closest(".row");if(b){const g=$("g-"+b.dataset.d);g.open=true;g.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}};
-$("guides").addEventListener("click",()=>setTimeout(()=>openDims=[...document.querySelectorAll(".guide[open]")].map(x=>x.id.slice(2))));
-$("copyBrief").onclick=()=>copy(brief(),"briefMsg");$("copyTpl").onclick=()=>copy($("tpl").textContent,"tplMsg");
-$("items").onchange=e=>{ans[+e.target.name.slice(1)]=+e.target.value;changed()};
-$("reset").onclick=()=>{ans={};drawItems();changed();scrollTo(0,0)};
-$("useMe").onclick=()=>{if(pair[1]==="ME")pair[1]=pair[0];pair[0]="ME";openDims=null;keep("pair",pair);options();drawNav();location.hash="navigator"};
-$("cases").onclick=e=>{const b=e.target.closest(".opt");if(b){const id=b.dataset.e,j=b.dataset.j;picks[id]=+j;drawCases();[...document.querySelectorAll(".opt")].find(x=>x.dataset.e===id&&x.dataset.j===j)?.focus()}};
-$("q").oninput=drawList;$("fd").onchange=drawList;$("fc").onchange=drawList;
-const V=["navigator","assessment","experiences"];
-function route(){const h=location.hash.slice(1),v=V.includes(h)?h:V[0];V.forEach(x=>$("v-"+x).hidden=x!==v);document.querySelectorAll("nav a").forEach(a=>a.hash==="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));scrollTo(0,0)}
-addEventListener("hashchange",route);
-
-/* ---- start ---- */
-$("share").hidden=web;
-options();drawItems();drawResult();drawExp();route();
-if(WEB)import("./auth.js").catch(()=>$("gateMsg").textContent="Sign-in could not load. Check your connection and reload the page.");
-window.claude?.hot?.snapshot?.(()=>({q:$("q").value,fd:$("fd").value,picks}));
-const back=s=>{if(!s)return;$("q").value=s.q||"";$("fd").value=s.fd||"";picks=s.picks||{};drawList();drawCases()};
-window.claude?.hot?.ready?window.claude.hot.ready(back):back(window.claude?.hot?.data);
-
-(async()=>{
- const late=setTimeout(()=>{if(status==="loading"){status="off";drawExp()}},10000);
- const db=await window.claude?.use?.("db").catch(()=>null);
- if(!db){clearTimeout(late);status="off";drawExp();return}
- db.collection("experiences").onSnapshot(s=>{clearTimeout(late);status="ok";exps=s.docs.map(d=>({...d.data(),id:d.id})).sort((x,y)=>String(y.date||"").localeCompare(String(x.date||"")));drawExp()},()=>{clearTimeout(late);status="off";drawExp()});
- const user=await window.claude.use("user").catch(()=>null),id=await user?.id?.();if(!id)return;
- const ref=db.doc("data/users/"+id+"/style");
- try{const s=await ref.get();
-  if(s.exists&&!answered()){ans={...s.data().answers};keep("ans",ans);drawItems();drawResult();options();drawNav()}
-  if(s.metadata?.fromCache)return;
-  saveDoc=ref;$("saveNote").textContent="Your answers are saved to your account. Only you can see them.";if(!s.exists&&answered())push();
- }catch{}
-})();
-}
+if(WEB)import("./auth.js").catch(()=>document.getElementById("gateMsg").textContent="Sign-in could not load. Check your connection and reload the page.");
+else{const d=document.createElement("script");d.src="data.js";d.onload=()=>startApp(CONTENT,null);document.body.append(d)}
 </script>
 </body>
 </html>

@@ -1,0 +1,24 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function google() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    function paid() {
+      return google() && get(/databases/$(database)/documents/entitlements/$(request.auth.uid)).data.assessment == true;
+    }
+    match /content/navigator { allow get: if google(); }
+    match /content/assessment { allow get: if paid(); }
+    // Written only by the Stripe webhook (functions/), never by a browser.
+    match /entitlements/{uid} { allow get: if google() && request.auth.uid == uid; }
+    match /profiles/{uid} {
+      allow get, delete: if google() && request.auth.uid == uid;
+      allow create, update: if paid() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['answers', 'updatedAt'])
+        && request.resource.data.answers is map && request.resource.data.answers.size() <= 16
+        && request.resource.data.updatedAt is number;
+    }
+    // Everything else, including the old finance records, is closed to browsers.
+    match /{document=**} { allow read, write: if false; }
+  }
+}

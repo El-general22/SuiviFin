@@ -1,14 +1,24 @@
 # Culture Navigator (Bridgia Mediation)
 
-A claude.ai artifact with three parts: **Navigator** (compare two cultures on eight dimensions),
-**Assessment** (16-question self-assessment, plus practice cases) and **Experiences** (anonymised mediation cases).
+Helps people do business between countries. **Navigator**: compare two business cultures on eight dimensions.
+**Assessment**: 16 questions, a profile and the closest countries. **Experiences**: anonymised mediation cases (Claude version only).
 
-- `index.html`: page and logic. `data.js`: dimensions, country estimates, questions. `logo.png`: Bridgia logo.
+| | Website (app.consult-gherio.fr) | Claude artifact |
+|---|---|---|
+| Access | Any Google account. The assessment needs a one-time Stripe payment, for lifetime access. | People the owner shares it with |
+| Content | Firestore `content/*`, protected by `firestore.rules` | `data.js` in the artifact |
+| Experiences, Hofstede scores | No | Yes |
+
+- `index.html`, `app.js`: page and logic, shared by both. `auth.js`: website sign-in, content and payment.
+- `functions/`: price, checkout and Stripe webhook. Only the webhook grants access. A full refund removes it.
+- `setup.sh`: one-time setup, run in Google Cloud Shell. `tools/seed.js`: uploads `content.json`.
+- **This repository is public. Never commit `data.js` or `content.json`.** The master copy of `data.js` is the file in the
+  Claude artifact. After changing it, run `node tools/export-content.js`, then upload with `tools/seed.js`.
 - Look: the "Bridgia Mediation Design System" artifact.
-- The same files can be served as a website (`CNAME`). There, the experiences database is unavailable and answers stay in the browser.
-- `auth.js`: Google sign-in for the website, through Firebase project `suivi-financier-695df`. It hides the page but does not protect the files, which are public.
-- `data.js` here has no Hofstede scores. The Claude artifact keeps its own copy with them: do not overwrite it with this one.
 - Artifact slug: `db954342-2c4d-4ea5-8d71-81f98c22ccd0`
+
+Tests (Firestore emulator, Java 11 or later):
+`cd functions && npm ci && cd .. && npx firebase-tools@14 emulators:exec --only firestore "cd functions && npm test"`
 
 ## Adding a mediation experience
 
@@ -25,7 +35,7 @@ When the user shares one in a Claude conversation:
 {
   "title": "Short neutral title",
   "date": "2026-12",
-  "setting": "Workplace | Family | Community | Institution",
+  "setting": "Negotiation | Contract | Supplier | Joint project | Merger | International team",
   "cultures": ["FR", "EG"],
   "dims": ["disagreeing", "trusting"],
   "tension": "The visible conflict",

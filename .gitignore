@@ -1,0 +1,5 @@
+data.js
+content.json
+node_modules/
+functions/.env*
+*.log
