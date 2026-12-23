@@ -26,6 +26,7 @@ const ERR = {
 const google = u => !!u && u.providerData.some(p => p.providerId === "google.com");
 const content = async n => JSON.parse((await getDoc(doc(db, "content", n))).data().json);
 const back = new URLSearchParams(location.search).get("payment"); // "done" or "cancelled", set by Stripe's return link
+const PAYMENT_ON = false; // true again when the assessment is charged; then the Stripe steps below apply
 let app = null, uid = null, open = null;
 
 onAuthStateChanged(auth, async u => {
@@ -39,8 +40,9 @@ onAuthStateChanged(auth, async u => {
     app = startApp({ navigator }, { save: d => setDoc(mine, d) });
     document.documentElement.classList.remove("locked");
     $("signOut").hidden = false; say("");
-    if (back === "done") location.hash = "assessment";
-    watch(mine);
+    if (PAYMENT_ON) return watch(mine);
+    const [a, p] = await Promise.all([content("assessment"), getDoc(mine)]);
+    app.unlock(a, p.data()?.answers);
   } catch { uid = null; say("The app could not open. Please try again in a few minutes."); }
 });
 

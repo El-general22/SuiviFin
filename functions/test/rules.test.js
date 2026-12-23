@@ -11,9 +11,9 @@ test("rules", async () => {
   const paid = tok("paid"), free = tok("free"), anon = tok("anon", "anonymous"), ref = tok("refunded");
   const t = async (want, ...a) => assert.equal(await call(...a), want, a[0] + " " + (a[1] ? JSON.parse(Buffer.from(a[1].split(".")[1], "base64url")).sub : "visitor"));
   await t(200, "content/navigator", free); await t(403, "content/navigator"); await t(403, "content/navigator", anon);
-  await t(200, "content/assessment", paid); for (const x of [free, anon, ref, undefined]) await t(403, "content/assessment", x);
+  await t(200, "content/assessment", paid); await t(200, "content/assessment", free); for (const x of [anon, undefined]) await t(403, "content/assessment", x);
   await t(403, "entitlements/free", free, yes); await t(403, "entitlements/refunded", ref, yes); await t(403, "entitlements/paid", free); await t(200, "entitlements/paid", paid);
-  await t(200, "profiles/paid", paid, prof()); await t(403, "profiles/free", free, prof()); await t(403, "profiles/paid", free); await t(403, "profiles/paid", paid, prof(17)); await t(403, "profiles/paid", paid, prof(1, { x: yes.fields.assessment }));
+  await t(200, "profiles/paid", paid, prof()); await t(200, "profiles/free", free, prof()); await t(403, "profiles/paid", free); await t(403, "profiles/paid", paid, prof(17)); await t(403, "profiles/paid", paid, prof(1, { x: yes.fields.assessment }));
   for (const x of [paid, free, anon, undefined]) await t(403, "revenus/r1", x);
   await t(403, "content/navigator", paid, j);
 });

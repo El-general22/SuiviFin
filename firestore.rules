@@ -8,12 +8,13 @@ service cloud.firestore {
       return google() && get(/databases/$(database)/documents/entitlements/$(request.auth.uid)).data.assessment == true;
     }
     match /content/navigator { allow get: if google(); }
-    match /content/assessment { allow get: if paid(); }
+    // Open to any signed-in Google user for now. To charge again, change this to paid().
+    match /content/assessment { allow get: if google(); }
     // Written only by the Stripe webhook (functions/), never by a browser.
     match /entitlements/{uid} { allow get: if google() && request.auth.uid == uid; }
     match /profiles/{uid} {
       allow get, delete: if google() && request.auth.uid == uid;
-      allow create, update: if paid() && request.auth.uid == uid
+      allow create, update: if google() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['answers', 'updatedAt'])
         && request.resource.data.answers is map && request.resource.data.answers.size() <= 16
         && request.resource.data.updatedAt is number;
