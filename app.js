@@ -128,7 +128,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(back):back(window.claude?.hot?
 if(B){ /* website: auth.js supplies the paid content and stores the answers */
  $("saveNote").textContent="Your answers are saved to your account.";
  saveDoc={set:d=>B.save(d)};
- return{unlock(A,saved){ITEMS=A.ITEMS;READ=A.READ;ans={...saved};$("pay").hidden=true;$("quiz").hidden=false;drawItems();drawResult();options();drawNav()},
+ return{unlock(A,saved,g){ITEMS=A.ITEMS;READ=A.READ;const has=!!saved&&Object.keys(saved).length>0;ans=has?{...saved}:{...(g||{})};if(!has&&Object.keys(ans).length)push();$("pay").hidden=true;$("quiz").hidden=false;drawItems();drawResult();options();drawNav()},
   lock(){ITEMS=[];READ=[];ans={};$("items").innerHTML="";$("ranks").innerHTML=$("mine").innerHTML="";$("quiz").hidden=true;$("result").hidden=true;$("pay").hidden=false;options();drawNav()}}
 }
 (async()=>{

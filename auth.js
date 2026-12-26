@@ -1,6 +1,6 @@
-/* Website version only: Google sign-in, protected content, payment.
-   The config identifies the Firebase project and is not a secret. Protection comes from
-   firestore.rules (who can read what) and functions/ (only Stripe can grant access). */
+/* Website version only. The questions are public (questions.js). Sign-in unlocks the results,
+   the Navigator and saving. The config identifies the Firebase project and is not a secret.
+   Protection comes from firestore.rules (who can read what) and functions/ (payment, switched off). */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
@@ -25,28 +25,35 @@ const ERR = {
 };
 const google = u => !!u && u.providerData.some(p => p.providerId === "google.com");
 const content = async n => JSON.parse((await getDoc(doc(db, "content", n))).data().json);
-const back = new URLSearchParams(location.search).get("payment"); // "done" or "cancelled", set by Stripe's return link
-const PAYMENT_ON = false; // true again when the assessment is charged; then the Stripe steps below apply
+const back = new URLSearchParams(location.search).get("payment"); // payment is switched off; kept for later
+const PAYMENT_ON = false; // true again when the assessment is charged
+const guest = () => { try { return JSON.parse(localStorage.getItem("cn-ans2") || "{}"); } catch { return {}; } };
 let app = null, uid = null, open = null;
 
+function locked(on) {
+  document.documentElement.classList.toggle("locked", on);
+  $("headSignIn").hidden = !on;
+  $("signOut").hidden = on;
+}
+
 onAuthStateChanged(auth, async u => {
-  if (uid && u?.uid !== uid) return location.reload(); // signed out or switched: drop everything in memory
-  $("signIn").disabled = false;
-  if (!google(u)) return say("");
+  if (uid && u?.uid !== uid) return location.reload(); // signed out or switched: start again
+  document.querySelectorAll(".signin").forEach(b => b.disabled = false);
+  if (!google(u)) { locked(true); return; }
   if (app) return;
   uid = u.uid; say("Opening…");
   try {
     const navigator = await content("navigator"), mine = doc(db, "profiles", uid);
     app = startApp({ navigator }, { save: d => setDoc(mine, d) });
-    document.documentElement.classList.remove("locked");
-    $("signOut").hidden = false; say("");
+    locked(false); say("");
     if (PAYMENT_ON) return watch(mine);
     const [a, p] = await Promise.all([content("assessment"), getDoc(mine)]);
-    app.unlock(a, p.data()?.answers);
+    app.unlock(a, p.data()?.answers, guest());
+    if (!location.hash) location.hash = "assessment";
   } catch { uid = null; say("The app could not open. Please try again in a few minutes."); }
 });
 
-/* The entitlement is written by the Stripe webhook, so the page unlocks by itself after payment. */
+/* Payment (switched off): the entitlement is written by the Stripe webhook. */
 function watch(mine) {
   onSnapshot(doc(db, "entitlements", uid), async s => {
     const paid = s.data()?.assessment === true;
@@ -55,7 +62,7 @@ function watch(mine) {
     if (!paid) { app.lock(); return offer(); }
     try {
       const [a, p] = await Promise.all([content("assessment"), getDoc(mine)]);
-      app.unlock(a, p.data()?.answers);
+      app.unlock(a, p.data()?.answers, guest());
       if (back) history.replaceState(null, "", location.pathname + location.hash);
     } catch { open = null; $("pay").hidden = false; pay("Your payment is recorded, but the questions could not load. Reload the page."); }
   }, () => { app.lock(); pay("We could not check your access. Reload the page."); });
@@ -78,11 +85,13 @@ $("buy").onclick = async () => {
     if (data.url) location.assign(data.url); else pay("You already have access. Reload the page.");
   } catch { $("buy").disabled = false; pay("The payment page could not open. Please try again."); }
 };
-$("signIn").onclick = async () => {
+
+async function signIn() {
   say("");
   const p = new GoogleAuthProvider();
   p.setCustomParameters({ prompt: "select_account" });
   try { await signInWithPopup(auth, p); }
   catch (e) { say(ERR[e.code] ?? "Sign-in did not work. Please try again."); }
-};
+}
+document.querySelectorAll(".signin").forEach(b => b.onclick = signIn);
 $("signOut").onclick = () => signOut(auth);
