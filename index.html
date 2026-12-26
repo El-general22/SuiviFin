@@ -5,7 +5,7 @@
 <title>Culture Navigator</title>
 <meta name="claude:search" content="Culture Navigator is an intercultural business app. For doing business between countries: a person compares two business cultures on eight dimensions, gets negotiation and teamwork advice, takes a 16-question self-assessment that names the closest country, and reads anonymised mediation experiences. Deep blue and lime, with bridge-like arcs showing gaps. Also: culture map, cultural profile, country comparison tool.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script>const WEB=["app.consult-gherio.fr","el-general22.github.io","localhost"].includes(location.hostname);if(WEB)document.documentElement.classList.add("locked")</script>
+<script>const WEB=["app.bridgia-mediation.fr","app.consult-gherio.fr","el-general22.github.io","localhost"].includes(location.hostname);if(WEB)document.documentElement.classList.add("locked")</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#06202e);--ink:light-dark(#1a1a1a,#eef5f8);--soft:light-dark(#555,#a9c0cb);--card:light-dark(#f5f5f5,#0c2f42);--line:light-dark(#d9d9d9,#23495d);--link:light-dark(#006b8f,#6cc7e0);--deep:#003d5c;--teal:#006b8f;--lime:#7ec941;--disp:"Plus Jakarta Sans",system-ui,sans-serif}
@@ -68,6 +68,7 @@ legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50
 #result h2{margin-top:32px}
 .hof{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px 32px;margin-top:16px}
 .bar{display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:10px;align-items:center;font-size:14px}.bar span{height:12px;border-radius:3px;display:block}
+.lead{font-size:18px;max-width:60ch;margin:12px 0}.steps{margin:16px 0;padding-left:22px;max-width:68ch}.steps li{margin:8px 0}
 [hidden]{display:none!important}
 #gate{display:none}.locked #gate{display:block;min-height:calc(100vh - 76px)}.locked main,.locked nav{display:none}
 @media(max-width:700px){
@@ -83,14 +84,35 @@ legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50
 <header><div>
  <img src="logo.png" alt="Bridgia Mediation"><span class="brand">Culture Navigator</span>
  <nav aria-label="Sections"><a href="#navigator">Navigator</a><a href="#assessment">Assessment</a><a href="#experiences">Experiences</a></nav>
+ <button class="lime signin" id="headSignIn" hidden>Sign In</button>
  <button id="signOut" hidden>Sign Out</button>
  <claude-comment></claude-comment><claude-share></claude-share>
 </div></header>
-<section id="gate" class="band deep"><div>
- <h1>Know How the Other Side Does Business</h1>
- <p>Compare business cultures, prepare a negotiation and find the country closest to your own style. Sign in with your Google account to continue.</p>
- <div class="acts"><button class="lime" id="signIn" disabled>Sign In With Google</button><span id="gateMsg" role="status">Loading sign-in…</span></div>
-</div></section>
+<section id="gate">
+ <div class="band deep"><div>
+  <h1>What is Culture Navigator?</h1>
+  <p class="lead">Culture Navigator helps you do business across borders. It shows how people in different countries negotiate, decide, give feedback and build trust, and where those habits are likely to clash.</p>
+  <ol class="steps">
+   <li><b>Answer 16 questions</b> about how you work. Free, with no account needed.</li>
+   <li><b>Sign in with Google</b> to see your closest countries, your profile and the advice for each gap.</li>
+   <li><b>Use the Navigator</b> to compare two countries and copy a briefing for your next meeting.</li>
+  </ol>
+  <p class="small">Your answers stay in this browser until you sign in. Then they are saved to your account, where only you can see them.</p>
+  <div class="acts"><button class="lime" id="startBtn">Start the assessment</button></div>
+ </div></div>
+ <div class="band" id="guest"><div>
+  <h2>Your Business Style</h2>
+  <p>Think about your work with companies from other countries. Each line has two statements. Choose the circle nearest the one that sounds more like you. There are no right answers.</p>
+  <p class="small soft" id="gProg"></p>
+  <form id="gItems"></form>
+  <p class="small" id="gateMsg" role="status"></p>
+  <div id="gDone" hidden>
+   <h2>Your answers are complete</h2>
+   <p>Sign in with Google to see your closest countries, your profile and the advice for each gap. Your answers will be saved to your account.</p>
+   <div class="acts"><button class="lime signin" disabled>Sign In With Google</button></div>
+  </div>
+ </div></div>
+</section>
 <main>
 <section id="v-navigator">
  <div class="band deep"><div>
@@ -178,8 +200,20 @@ legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50
 </main>
 <script src="app.js"></script>
 <script>
-if(WEB)import("./auth.js").catch(()=>document.getElementById("gateMsg").textContent="Sign-in could not load. Check your connection and reload the page.");
+if(WEB){const q=document.createElement("script");q.src="questions.js";q.onload=()=>{startGuest(QUESTIONS);import("./auth.js").catch(()=>{document.getElementById("gateMsg").textContent="Sign-in could not load. Check your connection and reload the page."})};q.onerror=()=>{document.getElementById("gateMsg").textContent="The questions could not load. Please reload the page."};document.body.append(q)}
 else{const d=document.createElement("script");d.src="data.js";d.onload=()=>startApp(CONTENT,null);document.body.append(d)}
+</script>
+<script>
+function startGuest(Q){
+ const $=i=>document.getElementById(i),LAB=["Much more like the first statement","A little more like the first","In between","A little more like the second","Much more like the second statement"];
+ let ans={};try{ans=JSON.parse(localStorage.getItem("cn-ans2")||"{}")}catch{}
+ $("gItems").innerHTML=Q.map((it,i)=>{const L=it[3]?it[2]:it[1],R=it[3]?it[1]:it[2];
+  return `<fieldset><legend>${L} Or: ${R}</legend><p>${L}</p><div class="scale">${[1,2,3,4,5].map(n=>{const v=it[3]?6-n:n;return `<label for="g${i}-${n}"><input type="radio" id="g${i}-${n}" name="g${i}" value="${v}" aria-label="${LAB[n-1]}" ${ans[i]===v?"checked":""}></label>`}).join("")}</div><p>${R}</p></fieldset>`}).join("");
+ const show=()=>{const n=Q.filter((_,i)=>ans[i]>=1).length;$("gProg").textContent=n===Q.length?"All 16 answered.":`${n} of ${Q.length} answered`;$("gDone").hidden=n!==Q.length};
+ $("gItems").onchange=e=>{ans[+e.target.name.slice(1)]=+e.target.value;try{localStorage.setItem("cn-ans2",JSON.stringify(ans))}catch{}show()};
+ $("startBtn").onclick=()=>$("guest").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
+ show();
+}
 </script>
 </body>
 </html>
