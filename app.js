@@ -16,6 +16,7 @@ const cname=c=>COUNTRIES[c]?COUNTRIES[c][0]:c;
 const closeness=m=>Object.entries(COUNTRIES).map(([c,[name,v,thin]])=>{const g=v.map((x,i)=>x==null?null:Math.abs(x-m[i])),ok=g.filter(x=>x!=null);
  return{c,name,thin,of:ok.length,d:ok.reduce((s,x)=>s+x,0)/ok.length,near:DIMS.filter((_,i)=>g[i]!=null&&g[i]<1).map(d=>d.name)}}).sort((x,y)=>x.d-y.d||x.name.localeCompare(y.name));
 const pct=v=>(v-1)*25;
+const match=d=>Math.round((1-d/4)*100);
 const word=g=>g>=2?"Wide gap":g>=1?"Some gap":"Close";
 
 function options(){
@@ -74,7 +75,7 @@ function drawResult(){
  const m=me(),K=closeness(m),[k1,k2]=K,tie=k2.d-k1.d<.1;
  $("near").textContent=tie?`Your Business Style Is Closest to ${k1.name} and ${k2.name}`:`Your Business Style Is Closest to ${k1.name}`;
  $("nearNote").textContent=(tie?"The two are too close to separate. ":"")+(k1.near.length?`You and ${k1.name} are close on: ${k1.near.join(", ").toLowerCase()}.`:"")+(Math.max(...m.map(v=>Math.abs(v-3)))<=.75?" Your answers sit near the middle on every dimension, so this result is weak.":"");
- const li=(x,i,n)=>`<li><span><b class="${n?"big":""}">${x.name}${x.thin?" *":""}</b><br><span class="small">Close on ${x.near.length} of ${x.of} dimensions</span></span><button type="button" data-c="${x.c}">Compare</button></li>`;
+ const li=(x,i,n)=>`<li><span><b class="${n?"big":""}">${x.name}${x.thin?" *":""}</b><br><span class="small">${match(x.d)}% match · close on ${x.near.length} of ${x.of} dimensions</span></span><button type="button" data-c="${x.c}">Compare</button></li>`;
  $("ranks").innerHTML=`<div><h3>Closest to You</h3><ol>${K.slice(0,5).map((x,i)=>li(x,i,1)).join("")}</ol></div><div><h3>Furthest From You</h3><ol>${K.slice(-3).reverse().map((x,i)=>li(x,i,0)).join("")}</ol></div>`;
  $("mine").innerHTML=DIMS.map((d,i)=>`<div class="row"><b>${d.name}</b><span class="mid">${track(m[i],null)}<span class="ends"><span>${d.lo}</span><span>${d.hi}</span></span><span class="small">${READ[i][m[i]<2.5?0:m[i]>3.5?2:1]}</span></span><span></span></div>`).join("");
 }
@@ -97,6 +98,44 @@ function drawList(){
  $("list").innerHTML=r.length?r.map(card).join(""):exps.length?"<p>No experience matches. Try fewer filters.</p>":""}
 function drawExp(){drawFilters();drawList();drawCases();drawNav()}
 
+/* ---- report ---- */
+function reportHtml(){
+ const m=me(),K=closeness(m),e=esc,date=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
+ const best=K.slice(0,5),far=K.slice(-3).reverse(),weak=Math.max(...m.map(v=>Math.abs(v-3)))<=.75;
+ const rowsFor=c=>{const v=COUNTRIES[c][1],n=COUNTRIES[c][0];return DIMS.map((d,i)=>{const a=m[i],b=v[i];if(b==null)return null;return{d,a,b,g:Math.abs(a-b),lo:a<=b?"you":n,hi:a<=b?n:"you"}}).filter(Boolean).sort((x,y)=>y.g-x.g)};
+ const wide=x=>{const r=rowsFor(x.c).filter(r=>r.g>=2).map(r=>r.d.name);return r.length?e(r.join(", ")):"No wide gap"};
+ const close=x=>x.near.length?e(x.near.join(", ")):"No dimension within one point";
+ const detail=(x,label)=>{const rows=rowsFor(x.c),gaps=rows.filter(r=>r.g>=1).slice(0,3);
+  return `<section class="pair"><h2>${label}: ${e(x.name)} <span>${match(x.d)}% match</span></h2>
+  <table><thead><tr><th>Dimension</th><th class="n">You</th><th class="n">${e(x.name)}</th><th>Gap</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${e(r.d.name)}</td><td class="n">${r.a.toFixed(1)}</td><td class="n">${r.b.toFixed(1)}</td><td>${word(r.g)}</td></tr>`).join("")}</tbody></table>
+  ${gaps.length?gaps.map(r=>`<div class="gap"><h3>${e(r.d.name)}: ${e(word(r.g).toLowerCase())}</h3><p>${e(r.d.clash.replace("{lo}",r.lo).replace("{hi}",r.hi))}</p><p><b>When you negotiate:</b> ${e(r.d.nego)}</p><p><b>When you work together:</b> ${e(r.d.work)}</p><p><b>Ask your partner:</b> ${e(r.d.ask)}</p></div>`).join(""):"<p>No real gap on any dimension. Still check the partner’s own style.</p>"}
+  </section>`};
+ const css="body{font:16px/1.55 system-ui,sans-serif;max-width:860px;margin:32px auto;padding:0 20px;color:#1d2a35}h1{font-size:28px;margin:0 0 4px}h2{font-size:20px;margin:32px 0 8px;border-bottom:2px solid #7ec941;padding-bottom:4px}h2 span{font-size:15px;color:#4a6b5a;font-weight:normal}h3{font-size:16px;margin:18px 0 4px}table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #d8e0e6;vertical-align:top}th{background:#f2f6f8}.n{text-align:right;font-variant-numeric:tabular-nums}.soft{color:#667}.note{font-size:14px;background:#f2f6f8;padding:12px 16px;border-radius:8px}.gap{margin-bottom:12px}@media print{body{margin:12mm}h2{break-after:avoid}}";
+ return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Culture profile report</title><style>${css}</style>
+<h1>Culture profile report</h1><p class="soft">Business between countries · ${e(date)}</p>
+<p class="note">Prepared for your own use. Country positions are directional estimates, not published scores, and describe averages, not the person across the table. Check every point with the people you work with.</p>
+<h2>Your profile</h2>
+<table><thead><tr><th>Dimension</th><th>Scale</th><th class="n">Your score (1–5)</th><th>What it suggests</th></tr></thead><tbody>${DIMS.map((d,i)=>`<tr><td>${e(d.name)}</td><td>${e(d.lo)} — ${e(d.hi)}</td><td class="n">${m[i].toFixed(1)}</td><td>${e(READ[i][m[i]<2.5?0:m[i]>3.5?2:1])}</td></tr>`).join("")}</tbody></table>
+<h2>Closest countries</h2>
+<table><thead><tr><th>Country</th><th class="n">Match</th><th>Close on</th></tr></thead><tbody>${best.map(x=>`<tr><td><b>${e(x.name)}</b>${x.thin?' <span class="soft">(thin basis)</span>':""}</td><td class="n">${match(x.d)}%</td><td>${close(x)}</td></tr>`).join("")}</tbody></table>
+<h2>Furthest countries</h2>
+<table><thead><tr><th>Country</th><th class="n">Match</th><th>Wide gap on</th></tr></thead><tbody>${far.map(x=>`<tr><td><b>${e(x.name)}</b>${x.thin?' <span class="soft">(thin basis)</span>':""}</td><td class="n">${match(x.d)}%</td><td>${wide(x)}</td></tr>`).join("")}</tbody></table>
+${detail(best[0],"Closest match")}
+${detail(far[0],"Furthest from you")}
+<h2>How to read this report</h2>
+<ul><li>Match is 100% when your answers and a country’s estimated position are identical on every dimension, and falls with each point of distance.</li>
+<li>Country positions follow the general patterns of Erin Meyer’s Culture Map. They are estimates, not her published scores. “Thin basis” marks countries rarely placed in that framework.</li>
+<li>A gap is a question to check, not a prediction. No gap does not mean no conflict.</li>
+<li>Industry, company, team and personality often matter more than national culture. What you see in the room, and what your partner says about themselves, should override this report.</li></ul>
+${weak?'<p class="note">Your answers sit near the middle on every dimension, so this result is weak. Answer again, quickly and without overthinking, to see whether it holds.</p>':""}
+</html>`;
+}
+function report(){
+ const a=document.createElement("a"),url=URL.createObjectURL(new Blob([reportHtml()],{type:"text/html"}));
+ a.href=url;a.download="culture-profile-report.html";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+ $("reportMsg").textContent="Report downloaded. Open it and print to PDF to keep a copy.";
+}
+
 /* ---- copy ---- */
 async function copy(t,m){try{await navigator.clipboard.writeText(t);$(m).textContent="Copied."}catch{$(m).textContent="Copying was blocked by the browser."}setTimeout(()=>$(m).textContent="",4000)}
 function brief(){const [A,B]=names(),fill=x=>x.d.clash.replace("{lo}",x.lo).replace("{hi}",x.hi),G=gaps().filter(x=>x.g>=1).slice(0,3);
@@ -107,7 +146,7 @@ function brief(){const [A,B]=names(),fill=x=>x.d.clash.replace("{lo}",x.lo).repl
 $("swap").onclick=()=>{pair.reverse();keep("pair",pair);options();drawNav()};
 $("rows").onclick=e=>{const b=e.target.closest(".row");if(b){const g=$("g-"+b.dataset.d);g.open=true;g.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}};
 $("guides").addEventListener("click",()=>setTimeout(()=>openDims=[...document.querySelectorAll(".guide[open]")].map(x=>x.id.slice(2))));
-$("copyBrief").onclick=()=>copy(brief(),"briefMsg");$("copyTpl").onclick=()=>copy($("tpl").textContent,"tplMsg");
+$("copyBrief").onclick=()=>copy(brief(),"briefMsg");$("copyTpl").onclick=()=>copy($("tpl").textContent,"tplMsg");$("report").onclick=report;
 $("items").onchange=e=>{ans[+e.target.name.slice(1)]=+e.target.value;changed()};
 $("reset").onclick=()=>{ans={};drawItems();changed();scrollTo(0,0)};
 const compare=c=>{if(c)pair[1]=c;else if(pair[1]==="ME")pair[1]=pair[0];pair[0]="ME";openDims=null;keep("pair",pair);options();drawNav();location.hash="navigator"};
